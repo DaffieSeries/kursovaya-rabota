@@ -1,0 +1,319 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@source '../../app/Http/Controllers/**/*.php';
+@source '../../resources/views/**/*.blade.php';
+@source '../../lang/**/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: Georgia, 'Instrument Serif', ui-serif, 'Times New Roman', serif;
+
+    --color-ink: #1c1917;
+
+    /* Джунгли: глубокая болотная зелень, тёплая слоновая кость, мох, янтарь. */
+    --color-canopy-950: #09110c;
+    --color-canopy-900: #0b130e;
+    --color-canopy-850: #0d1610;
+    --color-canopy-800: #101a14;
+    --color-canopy-700: #111d16;
+    --color-moss-300: #a2b3a8;
+    --color-moss-400: #a4bcae;
+    --color-bone-50: #f3efea;
+    --color-bone-100: #f5f2eb;
+
+    /* Строго единый радиус скругления для всего интерфейса. */
+    --radius-*: initial;
+    --radius-lg: 0.75rem;
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1rem;
+
+    --ease-out-quiet: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* На широком экране фильтры видны ещё до запуска Alpine. */
+[x-cloak]:not(.app-filters-panel) { display: none !important; }
+@media (width < 64rem) {
+    .app-filters-panel[x-cloak] { display: none !important; }
+}
+
+@layer base {
+    /* Влажное стекло террариума: тёплое янтарное пятно сверху, тропическая зелень снизу справа. */
+    body {
+        background-color: var(--color-canopy-950);
+        background-image:
+            radial-gradient(ellipse 60% 45% at 50% -12%, rgb(217 119 6 / 0.1), transparent 70%),
+            radial-gradient(ellipse 55% 50% at 92% 108%, rgb(5 150 105 / 0.1), transparent 70%);
+        background-size: 100% 62rem, 100% 62rem;
+        background-position: top, bottom;
+        background-repeat: no-repeat;
+    }
+
+    ::selection {
+        background-color: rgb(5 150 105 / 0.3);
+        color: var(--color-bone-50);
+    }
+}
+
+/* Полевая этикетка: курсивная латынь с тонким тире, как на музейной бирке. */
+@utility latin-name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-moss-400);
+    letter-spacing: 0.005em;
+}
+
+/* Ключ-значение для метрик: одинаковые плитки, моноширинные цифры. */
+@utility metric-value {
+    font-family: var(--font-serif);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: var(--color-bone-50);
+}
+
+/* Смета на тёмной плашке: значение должно оставаться светлым. */
+@utility metric-value-invert {
+    font-family: var(--font-serif);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: var(--color-bone-50);
+}
+
+/* Сетка карточек каталога: 1 → 2 → 3 колонки. Объявлена как утилита, чтобы не зависеть от сканирования Blade. */
+@utility app-species-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.5rem;
+
+    @variant sm {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @variant lg {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/*
+ * Мобильная панель фильтров: на десктопе всегда открыта (Alpine x-show даёт инлайновый display,
+ * который утилита не должна перебивать на узких экранах). @variant lg внутри @utility в Tailwind 4.3
+ * молча теряется, поэтому пишем медиа-запрос напрямую.
+ */
+@utility app-filters-panel {
+    @media (width >= 64rem) {
+        display: block !important;
+    }
+}
+
+/* Нативный select на тёмном стекле: выпадающий список тёмный. Используется в админке каталога. */
+@utility select-canopy {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23a2b3a8'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
+    background-position: right 0.65rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    padding-right: 2.25rem;
+
+    & option {
+        background-color: var(--color-canopy-900);
+        color: var(--color-bone-50);
+    }
+}
+
+/* Чек-лист должен корректно ложиться на печать. */
+@media print {
+    /* В режиме печати футер и шапка не нужны. */
+    header.app-header,
+    .app-footer,
+    button[onclick='window.print()'] {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .app-species-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+/* Общая типографика, поверхности и управление */
+@media screen {
+    :root {
+        color-scheme: dark;
+        --line: rgb(164 211 181 / 19%);
+        --panel: #13231b;
+        --muted: #adc3b6;
+        --gold: #f5b451;
+    }
+
+    body { font-family: var(--font-sans); }
+    main :is(h1,h2,h3) {
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+        letter-spacing: -.018em;
+    }
+    main h1 { line-height: 1.14; }
+    main p { text-wrap: pretty; }
+    main .text-sm { line-height: 1.55; }
+    main .text-xs { font-size: .8125rem; }
+    .latin-name { font-size: .94rem; overflow-wrap: anywhere; }
+    main .shadow-2xl {
+        border-color: var(--line);
+        background-color: var(--panel);
+        box-shadow: 0 8px 26px rgb(0 0 0 / 16%);
+    }
+    :is(.app-header,.admin-header,body > footer) {
+        background-color: rgb(9 20 14 / 94%);
+        border-color: var(--line);
+    }
+    .app-header [aria-current=page] {
+        color: #ffda98;
+        background: #302919;
+        box-shadow: inset 0 0 0 1px #765321;
+    }
+    .app-footer p { color: var(--muted); flex-wrap: wrap; }
+    button:enabled, select, input[type=checkbox] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    :is(a,button).bg-amber-600 {
+        background: var(--gold);
+        color: #251807;
+        font-weight: 600;
+        min-height: 2.5rem;
+        align-items: center;
+    }
+    :is(a,button).bg-amber-600:where(:hover):not(:disabled) { background: #ffcb77; }
+    input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea {
+        border-color: #395446;
+        transition: border-color .18s, box-shadow .18s;
+    }
+    :is(input,textarea)::placeholder { color: #91a599; }
+    :is(input,select,textarea):enabled:hover { border-color: #61856e; }
+    input[type=checkbox] { accent-color: #54d6a0; }
+    :is(button,a,summary,input,select,textarea):focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+    }
+    :is(input,textarea,select):focus-visible { outline-offset: 1px; }
+    .app-species-grid article { min-width: 0; }
+    .app-species-grid article:hover { border-color: #477859; }
+    .app-species-grid article :is(h2,h3) { font-size: 1.28rem; line-height: 1.25; }
+    .app-species-grid article a.inline-flex { min-height: 42px; }
+    .catalog-grid dl > div { padding: .6rem .1rem; border-color: var(--line); }
+    .catalog-grid dt { font-size: .7rem; color: var(--muted); }
+    .catalog-grid dd { font: 600 .79rem/1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+    .catalog-filters fieldset button { min-height: 2.25rem; }
+    .filter-options button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    #category-menu { max-height: min(45vh, 20rem); overflow-y: auto; }
+    .filter-options [aria-checked="false"] {
+        @apply bg-[#0D1610] text-[#8EA89D] border-emerald-950/80 hover:border-emerald-800;
+    }
+    .filter-options [aria-checked="true"] {
+        @apply bg-emerald-800/80 text-white border-emerald-400/60;
+    }
+    .catalog-filters > div { background: #101f17; }
+    .guide-photo img { max-height: 24rem; aspect-ratio: 4/3; }
+    [aria-labelledby=conditions-heading] dl > div { border-color: var(--line); }
+    .equipment article header, [aria-labelledby^=section-] > header { background: #192f23; }
+    .equipment h3, [aria-labelledby^=section-] h2 { font-size: 1.23rem; }
+    .equipment li:has(:checked) { background: rgb(45 144 99 / 9%); }
+    .equipment label .tabular-nums, .equipment dd { white-space: nowrap; }
+    .equipment aside > div { background: #183c2b; }
+    .metric-value-invert, #budget-heading + p {
+        font: 600 2.1rem/1.25 var(--font-sans);
+        font-variant-numeric: tabular-nums;
+        color: #ffcb77;
+    }
+    [aria-labelledby=rules-heading] article {
+        display: flex;
+        flex-direction: column;
+        gap: .25rem;
+    }
+    [aria-labelledby=rules-heading] article > ul {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+    }
+    [aria-labelledby=rules-heading] article > p:not(.uppercase) { font-size: 1rem; line-height: 1.7; margin-bottom: 1rem; }
+    .wizard-question {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 1rem;
+        padding: clamp(1rem, 3vw, 2rem);
+    }
+    .wizard-question input { background: #0a160f; }
+    .matches article:has(.bg-emerald-800\/80) { border-color: #427957; }
+    .matches article > .flex-1 { display: flex; flex-direction: column; }
+    .matches article dl { margin-top: auto; padding-top: 1rem; }
+    .matches article h3 { font-size: 1.15rem; }
+    .login-layout { padding-block: clamp(1rem, 7vh, 6rem); }
+    .login-layout > div:first-child { border-left: 2px solid var(--gold); padding-left: 1.5rem; }
+    .login-layout form { padding: clamp(1.25rem, 3vw, 2rem); }
+    .login-layout :is(input:not([type=checkbox]),button) { min-height: 46px; }
+    .species-table th { color: #c4d6ca; background: #1b3125; }
+    .species-table td .font-mono { color: #92ae9e; }
+    .species-table tr { border-color: var(--line); }
+    .species-table tr:focus-within { background: #1b3527; }
+    [aria-labelledby^=section-] input:not([type=checkbox]), [aria-labelledby^=section-] select { min-height: 42px; }
+}
+
+@media screen and (64rem <= width < 79rem) {
+    .catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media screen and (width < 64rem) {
+    .species-table, .species-table tbody, .species-table tr { display: block; }
+    .species-table thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+    .species-table tr[data-search] { padding: 1rem; }
+    .species-table tr[data-search] td { display: block; padding: 0; white-space: normal; }
+    .species-table tr[data-search] td[data-label] {
+        display: flex;
+        justify-content: space-between;
+        gap: .5rem;
+        align-items: center;
+        margin-top: .55rem;
+    }
+    .species-table td[data-label]::before { content: attr(data-label); color: var(--muted); }
+    .species-table td:last-child > div { margin-top: .85rem; }
+    .species-table td:last-child :is(a,button) { padding: .6rem 1rem; }
+    .species-table .truncate { white-space: normal; overflow-wrap: anywhere; }
+    .catalog-filters > div { padding-block: 1rem; }
+}
+@media screen and (width < 40rem) {
+    main h1 { font-size: clamp(1.8rem,8vw,2.25rem); }
+    .app-header > div, .admin-header > div { gap: .3rem; padding-inline: .75rem; }
+    .admin-header a, .admin-header button { white-space: nowrap; font-size: .8rem; }
+    .admin-header :is(a,button).rounded-lg { padding-inline: .5rem; }
+    .app-header img, .admin-header img { width: 2rem; }
+    .app-header a.group { gap: .25rem; }
+    .app-footer > div { padding-block: 1.5rem; }
+    .app-footer p { gap: .65rem; }
+    .login-layout { padding-block: 0; }
+    .wizard-question input { padding-inline: .4rem; }
+    .wizard-question label { font-size: .8rem; }
+    [aria-label="Шаги подбора"] summary { padding-inline: .25rem; align-items: center; }
+    [aria-label="Шаги подбора"] summary .text-xs { font-size: .7rem; }
+    .catalog-grid dt svg { display: none; }
+    .matches dl > div { padding: .5rem .25rem; text-align: center; }
+    .guide-photo img { aspect-ratio: 3/2; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0s !important;
+        animation-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media screen and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .app-species-grid article {
+        transition: transform .22s var(--ease-out-quiet), border-color .2s, box-shadow .2s;
+    }
+    .app-species-grid article:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px rgb(0 0 0 / 24%);
+    }
+}
