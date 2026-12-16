@@ -217,7 +217,7 @@
             <p class="flex items-center gap-4 text-sm text-[#A2B3A8]/80">
                 <a href="{{ route('wizard.index') }}" class="transition-colors hover:text-[#F5F2EB]">Мастер подбора</a>
                 <span aria-hidden="true" class="text-emerald-900">·</span>
-                <a href="https://github.com/" class="transition-colors hover:text-[#F5F2EB]" rel="noopener" target="_blank">Исходный код</a>
+                <a href="https://github.com/DaffieSeries/kursovaya-rabota" class="transition-colors hover:text-[#F5F2EB]" rel="noopener" target="_blank">Исходный код</a>
             </p>
         </div>
     </footer>
